@@ -29,7 +29,7 @@ public class MittelLibLoader implements PluginLoader {
     public void classloader(PluginClasspathBuilder classpathBuilder) {
         MavenLibraryResolver mlr = new MavenLibraryResolver();
         mlr.addRepository(
-                new RemoteRepository.Builder("faststats", null, "https://repo.faststats.dev/releases").build());
+                new RemoteRepository.Builder("faststats", "default", "https://repo.faststats.dev/releases").build());
         mlr.addRepository(
                 new RemoteRepository.Builder("central", "default", MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR)
                         .build());
@@ -39,6 +39,7 @@ public class MittelLibLoader implements PluginLoader {
         mlr.addDependency(new Dependency(new DefaultArtifact("io.github.lijinhong11:MDatabase:1.2.1"), null));
         mlr.addDependency(new Dependency(new DefaultArtifact("com.ezylang:EvalEx:3.7.0"), null));
         mlr.addDependency(new Dependency(new DefaultArtifact("com.cronutils:cron-utils:9.2.1"), null));
+        mlr.addDependency(new Dependency(new DefaultArtifact("dev.faststats.metrics:bukkit:0.30.2"), null));
 
         classpathBuilder.addLibrary(mlr);
     }
