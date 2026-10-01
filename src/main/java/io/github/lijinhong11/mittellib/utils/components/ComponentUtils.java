@@ -35,14 +35,13 @@ public class ComponentUtils {
 
     private static final MiniMessage MINI = MiniMessage.miniMessage();
 
-    private static final Component RESET = Component.empty().decoration(TextDecoration.ITALIC, false);
+    private static final Component RESET =
+            Component.empty().decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
 
     static {
         if (Bukkit.getPluginManager().isPluginEnabled("MiniPlaceholders")) {
             COMBINE_TAG_RESOLVER = TagResolver.resolver(
-                    MiniMessage.miniMessage().tags(),
-                    MiniPlaceholders.globalPlaceholders(),
-                    MiniPlaceholders.audiencePlaceholders());
+                    MiniMessage.miniMessage().tags(), MiniPlaceholders.audienceGlobalPlaceholders());
         } else {
             COMBINE_TAG_RESOLVER = MiniMessage.miniMessage().tags();
         }

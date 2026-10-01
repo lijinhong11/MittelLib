@@ -114,8 +114,8 @@ tasks.withType<Javadoc>().configureEach {
 
 tasks.processResources {
     filteringCharset = "UTF-8"
-    filesMatching("plugin.yml") {
-        expand(project.properties)
+    filesMatching("paper-plugin.yml") {
+        expand("version" to project.version)
     }
 }
 

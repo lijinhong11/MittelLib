@@ -25,6 +25,7 @@ import io.github.lijinhong11.mittellib.hook.point.PlayerPointsHook;
 import io.github.lijinhong11.mittellib.message.SyncLanguageManager;
 import io.github.lijinhong11.mittellib.utils.components.MittelAdventureTranslator;
 import io.github.lijinhong11.mittellib.utils.enums.MCVersion;
+import io.github.lijinhong11.mittellib.utils.updates.SmartUpdateChecker;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.HashMap;
@@ -116,6 +117,8 @@ public final class MittelLib extends JavaPlugin {
 
         getLogger().info("MittelLib is enabled!");
         getLogger().info("Detected MC version: " + MCVersion.getCurrent());
+
+        new SmartUpdateChecker(this, "17efc48a-7609-482c-abce-70ae684542bb", "Hy5737ui");
     }
 
     @Override

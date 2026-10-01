@@ -1,0 +1,64 @@
+name: MittelLib
+version: '${version}'
+main: io.github.lijinhong11.mittellib.MittelLib
+api-version: '26.1'
+authors: [ mmmjjkx ]
+description: A library for mmmjjkx's plugins
+folia-supported: true
+has-open-classloader: true
+bootstrapper: io.github.lijinhong11.mittellib.paper.MittelLibBootstrap
+loader: io.github.lijinhong11.mittellib.paper.MittelLibLoader
+dependencies:
+  server:
+    CraftEngine:
+      join-classpath: true
+      required: false
+      load: BEFORE
+    EcoItems:
+      join-classpath: true
+      required: false
+      load: BEFORE
+    ExecutableItems:
+      join-classpath: true
+      required: false
+      load: BEFORE
+    ItemsAdder:
+      join-classpath: true
+      required: false
+      load: BEFORE
+    MMOItems:
+      join-classpath: true
+      required: false
+      load: BEFORE
+    Nexo:
+      join-classpath: true
+      required: false
+      load: BEFORE
+    Oraxen:
+      join-classpath: true
+      required: false
+      load: BEFORE
+    MythicMobs:
+      join-classpath: true
+      required: false
+      load: BEFORE
+    PlaceholderAPI:
+      join-classpath: true
+      required: false
+      load: BEFORE
+    MiniPlaceholders:
+      join-classpath: true
+      required: false
+      load: BEFORE
+    Vault:
+      join-classpath: true
+      required: false
+      load: BEFORE
+    ServiceIO:
+      join-classpath: true
+      required: false
+      load: BEFORE
+    PlayerPoints:
+      join-classpath: true
+      required: false
+      load: BEFORE
