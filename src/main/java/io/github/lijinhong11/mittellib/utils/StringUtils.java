@@ -82,11 +82,11 @@ public class StringUtils {
         return split[0] + "-" + split[1].toUpperCase(Locale.ROOT);
     }
 
-    public static @NotNull String formatCountdown(int totalSeconds) {
-        int days = totalSeconds / 86400;
-        int hours = (totalSeconds % 86400) / 3600;
-        int minutes = (totalSeconds % 3600) / 60;
-        int seconds = totalSeconds % 60;
+    public static @NotNull String formatCountdown(long totalSeconds) {
+        long days = totalSeconds / 86400;
+        long hours = (totalSeconds % 86400) / 3600;
+        long minutes = (totalSeconds % 3600) / 60;
+        long seconds = totalSeconds % 60;
 
         return MittelLib.getInstance()
                 .getCountdownFormat()

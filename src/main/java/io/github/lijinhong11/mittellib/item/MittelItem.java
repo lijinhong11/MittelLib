@@ -118,8 +118,10 @@ public class MittelItem implements ReadWriteObject {
     @Contract(value = "_ -> this", mutates = "this")
     @CanIgnoreReturnValue
     public @NotNull MittelItem applyFromItemStack(@NotNull ItemStack itemStack) {
-        if (!itemStack.getType().isItem()) {
-            throw new IllegalArgumentException("Only allow items which have item meta");
+        try {
+            itemStack.getType().asItemType().getItemMetaClass();
+        } catch (UnsupportedOperationException ex) {
+            throw new IllegalArgumentException("Only allow items which can have item meta");
         }
 
         this.material = itemStack.getType();
@@ -292,8 +294,8 @@ public class MittelItem implements ReadWriteObject {
      * @return the item itself
      */
     @CanIgnoreReturnValue
-    public @NotNull MittelItem component(
-            @NotNull DataComponentType dataComponentType, @Nullable Object dataComponentContext) {
+    public <T> @NotNull MittelItem component(
+            @NotNull DataComponentType.Valued<T> dataComponentType, @Nullable T dataComponentContext) {
         if (components == null) {
             components = new ArrayList<>();
         }
@@ -322,7 +324,7 @@ public class MittelItem implements ReadWriteObject {
         return meta;
     }
 
-    public @NotNull MittelItem editMeta(@NotNull Consumer<MittelItemMeta> consumer) {
+    public @NotNull MittelItem editMeta(@NotNull Consumer<@NotNull MittelItemMeta> consumer) {
         consumer.accept(getMeta());
 
         return this;
