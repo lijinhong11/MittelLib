@@ -24,10 +24,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Collects multiple lines of text and delivers them as a list of strings.
+ *
+ * <p>Defaults allow 7500 characters and 50 lines with a client-selected height.
+ * Submitted text is split at line boundaries, preserving trailing empty lines.
+ */
 public final class MultiLineTextInputDialog extends AbstractInputDialog {
     private final int maxLength;
     private final int maxLines;
@@ -35,6 +42,17 @@ public final class MultiLineTextInputDialog extends AbstractInputDialog {
     private final List<String> initial;
     private final Consumer<List<String>> callback;
 
+    /**
+     * Creates a multiline text input without a cancellation callback.
+     *
+     * @param title the dialog title
+     * @param label the input label
+     * @param callback the consumer of the submitted lines
+     * @param maxLength the maximum total input length in characters
+     * @param maxLines the maximum number of lines
+     * @param height the input height in pixels, or a nonpositive value for the client default
+     * @param initial the initial text lines
+     */
     MultiLineTextInputDialog(
             Component title,
             Component label,
@@ -46,6 +64,18 @@ public final class MultiLineTextInputDialog extends AbstractInputDialog {
         this(title, label, callback, maxLength, maxLines, height, initial, null);
     }
 
+    /**
+     * Creates a multiline text input with optional cancellation handling.
+     *
+     * @param title the dialog title
+     * @param label the input label
+     * @param callback the consumer of the submitted lines
+     * @param maxLength the maximum total input length in characters
+     * @param maxLines the maximum number of lines
+     * @param height the input height in pixels, or a nonpositive value for the client default
+     * @param initial the initial text lines
+     * @param cancelCallback the action invoked by the Cancel button, or {@code null}
+     */
     MultiLineTextInputDialog(
             Component title,
             Component label,
@@ -64,11 +94,28 @@ public final class MultiLineTextInputDialog extends AbstractInputDialog {
         this.initial = initial;
     }
 
+    /**
+     * Creates an empty multiline input allowing 7500 characters and 50 lines.
+     *
+     * @param title the dialog title
+     * @param label the input label
+     * @param callback the consumer invoked with the submitted lines
+     * @return the configured multiline text input dialog with the client-default height
+     */
     public static MultiLineTextInputDialog create(
             @NotNull Component title, @NotNull Component label, @NotNull Consumer<List<String>> callback) {
         return new MultiLineTextInputDialog(title, label, callback, 7500, 50, 0, new ArrayList<>());
     }
 
+    /**
+     * Creates an empty input with default limits and optional cancellation handling.
+     *
+     * @param title the dialog title
+     * @param label the input label
+     * @param callback the consumer invoked with the submitted lines
+     * @param cancelCallback the action invoked by the Cancel button, or {@code null}
+     * @return the configured dialog allowing 7500 characters and 50 lines at the client-default height
+     */
     public static MultiLineTextInputDialog create(
             @NotNull Component title,
             @NotNull Component label,
@@ -77,6 +124,16 @@ public final class MultiLineTextInputDialog extends AbstractInputDialog {
         return new MultiLineTextInputDialog(title, label, callback, 7500, 50, 0, new ArrayList<>(), cancelCallback);
     }
 
+    /**
+     * Creates an empty multiline input with custom limits and the client-default height.
+     *
+     * @param title the dialog title
+     * @param label the input label
+     * @param callback the consumer invoked with the submitted lines
+     * @param maxLength the maximum total input length in characters
+     * @param maxLines the maximum number of lines
+     * @return the configured multiline text input dialog
+     */
     public static MultiLineTextInputDialog create(
             @NotNull Component title,
             @NotNull Component label,
@@ -86,6 +143,17 @@ public final class MultiLineTextInputDialog extends AbstractInputDialog {
         return new MultiLineTextInputDialog(title, label, callback, maxLength, maxLines, 0, new ArrayList<>());
     }
 
+    /**
+     * Creates an empty multiline input with custom limits and optional cancellation handling.
+     *
+     * @param title the dialog title
+     * @param label the input label
+     * @param callback the consumer invoked with the submitted lines
+     * @param maxLength the maximum total input length in characters
+     * @param maxLines the maximum number of lines
+     * @param cancelCallback the action invoked by the Cancel button, or {@code null}
+     * @return the configured multiline text input dialog with the client-default height
+     */
     public static MultiLineTextInputDialog create(
             @NotNull Component title,
             @NotNull Component label,
@@ -97,6 +165,18 @@ public final class MultiLineTextInputDialog extends AbstractInputDialog {
                 title, label, callback, maxLength, maxLines, 0, new ArrayList<>(), cancelCallback);
     }
 
+    /**
+     * Creates a multiline input with custom limits, height, and initial lines.
+     *
+     * @param title the dialog title
+     * @param label the input label
+     * @param callback the consumer invoked with the submitted lines
+     * @param maxLength the maximum total input length in characters
+     * @param maxLines the maximum number of lines
+     * @param height the input height in pixels, or a nonpositive value for the client default
+     * @param initial the initial text lines
+     * @return the configured multiline text input dialog
+     */
     public static MultiLineTextInputDialog create(
             @NotNull Component title,
             @NotNull Component label,
@@ -108,6 +188,19 @@ public final class MultiLineTextInputDialog extends AbstractInputDialog {
         return new MultiLineTextInputDialog(title, label, callback, maxLength, maxLines, height, initial);
     }
 
+    /**
+     * Creates a multiline input with custom settings and optional cancellation handling.
+     *
+     * @param title the dialog title
+     * @param label the input label
+     * @param callback the consumer invoked with the submitted lines
+     * @param maxLength the maximum total input length in characters
+     * @param maxLines the maximum number of lines
+     * @param height the input height in pixels, or a nonpositive value for the client default
+     * @param initial the initial text lines
+     * @param cancelCallback the action invoked by the Cancel button, or {@code null}
+     * @return the configured multiline text input dialog
+     */
     public static MultiLineTextInputDialog create(
             @NotNull Component title,
             @NotNull Component label,
@@ -121,6 +214,11 @@ public final class MultiLineTextInputDialog extends AbstractInputDialog {
                 title, label, callback, maxLength, maxLines, height, initial, cancelCallback);
     }
 
+    /**
+     * Builds a 400-pixel-wide multiline field using the configured text and layout limits.
+     *
+     * @return a list containing the multiline text input
+     */
     @Override
     public @NotNull List<? extends DialogInput> getInputs() {
         String init = "";
@@ -139,8 +237,14 @@ public final class MultiLineTextInputDialog extends AbstractInputDialog {
                 .build());
     }
 
+    /**
+     * Splits the submitted text into lines while retaining trailing empty lines.
+     *
+     * @param drv the response containing the submitted text
+     * @param audience the audience that submitted the response
+     */
     @Override
-    void executeCallback(DialogResponseView drv) {
+    void executeCallback(DialogResponseView drv, Audience audience) {
         callback.accept(Arrays.asList(drv.getText(INPUT_KEY).split("\\R", -1)));
     }
 }

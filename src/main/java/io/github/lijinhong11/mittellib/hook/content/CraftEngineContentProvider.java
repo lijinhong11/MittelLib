@@ -32,6 +32,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -140,6 +141,11 @@ public class CraftEngineContentProvider implements ContentProvider {
             }
 
             return bind.buildBukkitItem();
+        }
+
+        @Override
+        public @NotNull BlockData blockData() {
+            return CraftEngineBlocks.getBukkitBlockData(block.defaultState());
         }
     }
 }

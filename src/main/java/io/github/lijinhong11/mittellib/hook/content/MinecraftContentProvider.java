@@ -25,6 +25,7 @@ import java.util.List;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -115,6 +116,11 @@ public class MinecraftContentProvider implements ContentProvider {
             }
 
             return new ItemStack(material);
+        }
+
+        @Override
+        public @NotNull BlockData blockData() {
+            return material.createBlockData();
         }
     }
 }

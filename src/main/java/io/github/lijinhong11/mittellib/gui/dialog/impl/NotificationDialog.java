@@ -31,6 +31,9 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A simple notice dialog with a message and a close button.
+ *
+ * <p>The message is displayed in the body. The close button dismisses the dialog
+ * without collecting input.
  */
 public final class NotificationDialog extends AbstractDialog {
     private static final Component CLOSE = Component.translatable("gui.close");
@@ -38,25 +41,53 @@ public final class NotificationDialog extends AbstractDialog {
     private final Component message;
     private final Component title;
 
+    /**
+     * Creates a notice containing the supplied message.
+     *
+     * @param title the dialog title
+     * @param message the message displayed in the body
+     */
     private NotificationDialog(@NotNull Component title, @NotNull Component message) {
         this.title = title;
         this.message = message;
     }
 
+    /**
+     * Creates a notification dialog with a single close button.
+     *
+     * @param title the dialog title
+     * @param message the message displayed in the body
+     * @return the configured notification dialog
+     */
     public static @NotNull NotificationDialog create(@NotNull Component title, @NotNull Component message) {
         return new NotificationDialog(title, message);
     }
 
+    /**
+     * Returns the title supplied when the notification was created.
+     *
+     * @return the notification title
+     */
     @Override
     public @NotNull Component getTitle() {
         return title;
     }
 
+    /**
+     * Uses the notification title when referenced from another dialog.
+     *
+     * @return {@code null}, indicating that there is no separate external title
+     */
     @Override
     public @Nullable Component getExternalTitle() {
         return null;
     }
 
+    /**
+     * Creates a notice with a button that closes the dialog.
+     *
+     * @return the notice controls
+     */
     @Override
     public @NotNull DialogType getDialogType() {
         ActionButton close = ActionButton.builder(CLOSE)
@@ -65,11 +96,21 @@ public final class NotificationDialog extends AbstractDialog {
         return DialogType.notice(close);
     }
 
+    /**
+     * Wraps the notification message in a plain message body element.
+     *
+     * @return a list containing the notification message
+     */
     @Override
     public @NotNull List<? extends DialogBody> getBody() {
         return List.of(DialogBody.plainMessage(message));
     }
 
+    /**
+     * Returns the input controls for this notification.
+     *
+     * @return an empty list because notifications do not collect input
+     */
     @Override
     public @NotNull List<? extends DialogInput> getInputs() {
         return List.of();

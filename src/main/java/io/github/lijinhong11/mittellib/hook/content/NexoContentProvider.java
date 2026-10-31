@@ -27,6 +27,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.bukkit.Location;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -99,6 +100,11 @@ public class NexoContentProvider implements ContentProvider {
         public @Nullable ItemStack toItem() {
             ItemBuilder item = NexoItems.itemFromId(mechanic.getItemID());
             return item == null ? null : item.build();
+        }
+
+        @Override
+        public @Nullable BlockData blockData() {
+            return mechanic.createBlockData();
         }
     }
 }

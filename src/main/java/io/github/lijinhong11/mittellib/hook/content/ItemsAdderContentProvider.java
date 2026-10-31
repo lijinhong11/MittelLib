@@ -23,6 +23,7 @@ import io.github.lijinhong11.mittellib.iface.ContentProvider;
 import io.github.lijinhong11.mittellib.iface.block.PackedBlock;
 import java.util.List;
 import org.bukkit.Location;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -107,6 +108,11 @@ public class ItemsAdderContentProvider implements ContentProvider {
         @Override
         public @Nullable ItemStack toItem() {
             return block.getItemStack();
+        }
+
+        @Override
+        public @NotNull BlockData blockData() {
+            return block.getBaseBlockData().clone();
         }
     }
 }

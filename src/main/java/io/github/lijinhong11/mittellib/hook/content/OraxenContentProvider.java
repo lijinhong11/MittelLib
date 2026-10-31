@@ -26,8 +26,10 @@ import io.th0rgal.oraxen.items.ItemBuilder;
 import io.th0rgal.oraxen.mechanics.Mechanic;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import org.bukkit.Location;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -108,6 +110,11 @@ public class OraxenContentProvider implements ContentProvider {
         public @Nullable ItemStack toItem() {
             ItemBuilder item = OraxenItems.getItemById(mechanic.getItemID());
             return item == null ? null : item.build();
+        }
+
+        @Override
+        public @Nullable BlockData blockData() {
+            return OraxenBlocks.getOraxenBlockData(mechanic.getItemID()); //the block is proved not null
         }
     }
 }

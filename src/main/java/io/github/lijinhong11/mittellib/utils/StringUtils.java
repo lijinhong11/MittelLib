@@ -96,14 +96,14 @@ public class StringUtils {
                 .replace("%seconds%", String.valueOf(seconds));
     }
 
-    public static @NotNull String formatDateOfNow() {
+    public static @NotNull String formatDateTimeOfNow() {
         return DateFormatUtils.format(
-                Date.from(Instant.now()), MittelLib.getInstance().getDateFormat());
+                Date.from(Instant.now()), MittelLib.getInstance().getDateTimeFormat());
     }
 
-    public static @NotNull String formatDate(long epochmilli) {
+    public static @NotNull String formatDateTime(long epochmilli) {
         return DateFormatUtils.format(
                 Date.from(Instant.ofEpochMilli(epochmilli)),
-                MittelLib.getInstance().getDateFormat());
+                MittelLib.getInstance().getDateTimeFormat());
     }
 }

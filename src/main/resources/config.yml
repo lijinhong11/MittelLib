@@ -1,5 +1,10 @@
 language: en-US
 detect-player-locale: true
 
-date-format: yyyy-MM-dd HH:mm:ss
+# The date time format
+# See https://en.wikipedia.org/wiki/ISO_8601 for more information
+date-time-format: yyyy-MM-dd HH:mm:ss
+
+# The countdown format
+# Usable placeholders: %days%, %hours%, %minutes%, %seconds%
 countdown-format: "&e%days%d &6%hours%h &a%minutes%m &b%seconds%s"

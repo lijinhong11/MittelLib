@@ -59,8 +59,8 @@ public final class MittelLib extends JavaPlugin {
      *
      * @return the date format pattern
      */
-    public @NotNull String getDateFormat() {
-        return cfg.getString("date-format", "yyyy-MM-dd HH:mm:ss");
+    public @NotNull String getDateTimeFormat() {
+        return cfg.getString("date-time-format", "yyyy-MM-dd HH:mm:ss");
     }
 
     /**

@@ -18,6 +18,7 @@
 package io.github.lijinhong11.mittellib.iface.block;
 
 import org.bukkit.Location;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -43,4 +44,10 @@ public interface PackedBlock {
      * @return the item of the block
      */
     @Nullable ItemStack toItem();
+
+    /**
+     * Gets the block data of the block.
+     * @return the block data of the block
+     */
+    @Nullable BlockData blockData();
 }

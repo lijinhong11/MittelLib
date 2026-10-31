@@ -20,11 +20,22 @@ package io.github.lijinhong11.mittellib.gui.dialog.impl;
 import io.github.lijinhong11.mittellib.gui.dialog.MittelDialog;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.DialogBase;
-import org.bukkit.entity.Player;
+import net.kyori.adventure.audience.Audience;
 
+/**
+ * Builds and caches a Paper dialog from the components supplied by subclasses.
+ *
+ * <p>The dialog is built on its first display. Later calls reuse the same Paper
+ * dialog, so changing component methods after that display does not rebuild it.
+ */
 public abstract class AbstractDialog implements MittelDialog {
     private Dialog dialog = null;
 
+    /**
+     * Collects the current dialog components and creates the cached Paper dialog.
+     *
+     * <p>Called when the dialog is displayed for the first time.
+     */
     private void build() {
         DialogBase base = DialogBase.builder(getTitle())
                 .canCloseWithEscape(canCloseWithEsc())
@@ -37,12 +48,17 @@ public abstract class AbstractDialog implements MittelDialog {
         dialog = Dialog.create(b -> b.empty().base(base).type(getDialogType()));
     }
 
+    /**
+     * Displays the cached dialog, building it first if necessary.
+     *
+     * @param audience the audience that should receive the dialog
+     */
     @Override
-    public void show(Player player) {
+    public void show(Audience audience) {
         if (dialog == null) {
             build();
         }
 
-        player.showDialog(dialog);
+        audience.showDialog(dialog);
     }
 }
