@@ -31,6 +31,12 @@ import org.jetbrains.annotations.NotNull;
 
 public final class ExpressionParser {
     private static final Map<String, FunctionIfc> IMPORTED_FUNCTIONS = new ConcurrentHashMap<>();
+    private static final ExpressionConfiguration DEFAULT_CONFIGURATION = ExpressionConfiguration.defaultConfiguration();
+
+    /**
+     * Cached configuration, rebuilt only when the imported function set changes.
+     */
+    private static volatile ExpressionConfiguration configuration;
 
     private ExpressionParser() {}
 
@@ -66,21 +72,32 @@ public final class ExpressionParser {
         return evaluate(expression, Map.of());
     }
 
-    @SuppressWarnings("unchecked")
     public static @NotNull EvaluationValue evaluate(@NotNull String expression, @NotNull Map<String, ?> variables)
             throws EvaluationException, ParseException {
         Objects.requireNonNull(expression, "expression");
         Objects.requireNonNull(variables, "variables");
 
-        ExpressionConfiguration configuration = ExpressionConfiguration.defaultConfiguration();
-        Map.Entry<String, FunctionIfc>[] functions = IMPORTED_FUNCTIONS.entrySet().stream()
-                .map(entry -> Map.entry(entry.getKey(), entry.getValue()))
-                .toArray(Map.Entry[]::new);
-        if (functions.length > 0) {
-            configuration = configuration.withAdditionalFunctions(functions);
+        return new Expression(expression, configuration()).withValues(variables).evaluate();
+    }
+
+    private static @NotNull ExpressionConfiguration configuration() {
+        ExpressionConfiguration current = configuration;
+        if (current == null) {
+            current = buildConfiguration();
+            configuration = current;
+        }
+        return current;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static @NotNull ExpressionConfiguration buildConfiguration() {
+        if (IMPORTED_FUNCTIONS.isEmpty()) {
+            return DEFAULT_CONFIGURATION;
         }
 
-        return new Expression(expression, configuration).withValues(variables).evaluate();
+        Map.Entry<String, FunctionIfc>[] functions =
+                IMPORTED_FUNCTIONS.entrySet().toArray(new Map.Entry[0]);
+        return DEFAULT_CONFIGURATION.withAdditionalFunctions(functions);
     }
 
     public static void importFunction(@NotNull String name, @NotNull FunctionIfc function) {
@@ -94,7 +111,10 @@ public final class ExpressionParser {
         if (!replaceExisting && isFunctionDefined(normalizedName)) {
             throw new IllegalArgumentException("Function is already defined: " + normalizedName);
         }
-        IMPORTED_FUNCTIONS.put(normalizedName, function);
+        synchronized (IMPORTED_FUNCTIONS) {
+            IMPORTED_FUNCTIONS.put(normalizedName, function);
+            configuration = null;
+        }
     }
 
     public static void importFunctions(@NotNull Map<String, ? extends FunctionIfc> functions) {
@@ -103,20 +123,26 @@ public final class ExpressionParser {
     }
 
     public static boolean removeImportedFunction(@NotNull String name) {
-        return IMPORTED_FUNCTIONS.remove(normalizeFunctionName(name)) != null;
+        synchronized (IMPORTED_FUNCTIONS) {
+            boolean removed = IMPORTED_FUNCTIONS.remove(normalizeFunctionName(name)) != null;
+            if (removed) {
+                configuration = null;
+            }
+            return removed;
+        }
     }
 
     public static void clearImportedFunctions() {
-        IMPORTED_FUNCTIONS.clear();
+        synchronized (IMPORTED_FUNCTIONS) {
+            IMPORTED_FUNCTIONS.clear();
+            configuration = null;
+        }
     }
 
     public static boolean isFunctionDefined(@NotNull String name) {
         String normalizedName = normalizeFunctionName(name);
         return IMPORTED_FUNCTIONS.containsKey(normalizedName)
-                || ExpressionConfiguration.defaultConfiguration()
-                                .getFunctionDictionary()
-                                .getFunction(normalizedName)
-                        != null;
+                || DEFAULT_CONFIGURATION.getFunctionDictionary().getFunction(normalizedName) != null;
     }
 
     private static @NotNull String normalizeFunctionName(@NotNull String name) {

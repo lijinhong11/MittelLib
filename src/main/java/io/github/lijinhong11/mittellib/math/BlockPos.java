@@ -192,6 +192,18 @@ public final class BlockPos implements Comparable<BlockPos>, ReadWriteObject {
     }
 
     @Override
+    public boolean equals(final Object o) {
+        if (this == o) return true;
+        if (!(o instanceof BlockPos other)) return false;
+        return x == other.x && y == other.y && z == other.z;
+    }
+
+    @Override
+    public int hashCode() {
+        return Long.hashCode(getBlockKey());
+    }
+
+    @Override
     public int compareTo(@NotNull BlockPos other) {
         int cmpX = Integer.compare(this.x, other.x);
         if (cmpX != 0) return cmpX;

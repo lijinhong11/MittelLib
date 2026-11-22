@@ -17,7 +17,7 @@
 */
 package io.github.lijinhong11.mittellib.math;
 
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -78,10 +78,12 @@ public record CuboidArea(@NotNull BlockPos pos1, @NotNull BlockPos pos2) impleme
      * @return the center location
      */
     public @NotNull Location getCenterLocation(final @NotNull World world) {
-        BlockPos min = getMin();
-        BlockPos max = getMax();
-        double centerX = (min.x() + max.x()) / 2.0 + 0.5;
-        double centerZ = (min.z() + max.z()) / 2.0 + 0.5;
+        int minX = Math.min(pos1.x(), pos2.x());
+        int maxX = Math.max(pos1.x(), pos2.x());
+        int minZ = Math.min(pos1.z(), pos2.z());
+        int maxZ = Math.max(pos1.z(), pos2.z());
+        double centerX = (minX + maxX) / 2.0 + 0.5;
+        double centerZ = (minZ + maxZ) / 2.0 + 0.5;
         return new Location(world, centerX, Math.max(pos1.y(), pos2.y()) + 1, centerZ);
     }
 
@@ -119,14 +121,15 @@ public record CuboidArea(@NotNull BlockPos pos1, @NotNull BlockPos pos2) impleme
     }
 
     public boolean contains(final @NotNull BlockPos pos) {
-        BlockPos min = getMin();
-        BlockPos max = getMax();
-        return pos.x() >= min.x()
-                && pos.x() <= max.x()
-                && pos.y() >= min.y()
-                && pos.y() <= max.y()
-                && pos.z() >= min.z()
-                && pos.z() <= max.z();
+        int x = pos.x();
+        int y = pos.y();
+        int z = pos.z();
+        return x >= Math.min(pos1.x(), pos2.x())
+                && x <= Math.max(pos1.x(), pos2.x())
+                && y >= Math.min(pos1.y(), pos2.y())
+                && y <= Math.max(pos1.y(), pos2.y())
+                && z >= Math.min(pos1.z(), pos2.z())
+                && z <= Math.max(pos1.z(), pos2.z());
     }
 
     /**
@@ -171,11 +174,15 @@ public record CuboidArea(@NotNull BlockPos pos1, @NotNull BlockPos pos2) impleme
      * @param action the action to perform for each position
      */
     public void forEach(final @NotNull Consumer<BlockPos> action) {
-        BlockPos min = getMin();
-        BlockPos max = getMax();
-        for (int x = min.x(); x <= max.x(); x++) {
-            for (int y = min.y(); y <= max.y(); y++) {
-                for (int z = min.z(); z <= max.z(); z++) {
+        int minX = Math.min(pos1.x(), pos2.x());
+        int maxX = Math.max(pos1.x(), pos2.x());
+        int minY = Math.min(pos1.y(), pos2.y());
+        int maxY = Math.max(pos1.y(), pos2.y());
+        int minZ = Math.min(pos1.z(), pos2.z());
+        int maxZ = Math.max(pos1.z(), pos2.z());
+        for (int x = minX; x <= maxX; x++) {
+            for (int y = minY; y <= maxY; y++) {
+                for (int z = minZ; z <= maxZ; z++) {
                     action.accept(new BlockPos(x, y, z));
                 }
             }
@@ -183,7 +190,7 @@ public record CuboidArea(@NotNull BlockPos pos1, @NotNull BlockPos pos2) impleme
     }
 
     public @NotNull List<BlockPos> asPosList() {
-        List<BlockPos> list = new ArrayList<>(volume());
+        List<BlockPos> list = new ObjectArrayList<>(volume());
         forEach(list::add);
         return list;
     }

@@ -17,11 +17,12 @@
 */
 package io.github.lijinhong11.mittellib.math;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import org.jetbrains.annotations.NotNull;
 
@@ -29,7 +30,7 @@ import org.jetbrains.annotations.NotNull;
  * Represents a spherical area defined by a center position and radius.
  */
 public record SphereArea(@NotNull BlockPos center, int radius) implements AreaOfBlocks {
-    private static final Map<Integer, int[]> CACHE = new HashMap<>();
+    private static final Map<Integer, int[]> CACHE = new ConcurrentHashMap<>();
 
     /**
      * Creates a spherical area.
@@ -69,32 +70,33 @@ public record SphereArea(@NotNull BlockPos center, int radius) implements AreaOf
      * @return packed offset array (x,y,z,x,y,z,...)
      */
     private static int @NotNull [] computeOffsets(int r) {
-        int r2 = r * r + r;
-        List<Integer> offsets = new ArrayList<>();
+        long r2 = (long) r * r + r;
+        double estimatedPoints = 4.0 / 3.0 * Math.PI * r * (double) r * r;
+        int initialCapacity = (int) Math.clamp((long) (estimatedPoints * 3.0), 3L, Integer.MAX_VALUE - 8L);
+        int[] offsets = new int[initialCapacity];
+        int size = 0;
 
         for (int x = -r; x <= r; x++) {
-            int x2 = x * x;
+            long x2 = (long) x * x;
 
             for (int y = -r; y <= r; y++) {
-                int xy2 = x2 + y * y;
+                long xy2 = x2 + (long) y * y;
                 if (xy2 > r2) continue;
 
                 for (int z = -r; z <= r; z++) {
-                    if (xy2 + z * z <= r2) {
-                        offsets.add(x);
-                        offsets.add(y);
-                        offsets.add(z);
+                    if (xy2 + (long) z * z <= r2) {
+                        if (size + 3 > offsets.length) {
+                            offsets = Arrays.copyOf(offsets, offsets.length << 1);
+                        }
+                        offsets[size++] = x;
+                        offsets[size++] = y;
+                        offsets[size++] = z;
                     }
                 }
             }
         }
 
-        int[] result = new int[offsets.size()];
-        for (int i = 0; i < offsets.size(); i++) {
-            result[i] = offsets.get(i);
-        }
-
-        return result;
+        return size == offsets.length ? offsets : Arrays.copyOf(offsets, size);
     }
 
     /**
@@ -108,11 +110,12 @@ public record SphereArea(@NotNull BlockPos center, int radius) implements AreaOf
     }
 
     public boolean contains(@NotNull BlockPos pos) {
-        int dx = pos.x() - center.x();
-        int dy = pos.y() - center.y();
-        int dz = pos.z() - center.z();
+        long dx = (long) pos.x() - center.x();
+        long dy = (long) pos.y() - center.y();
+        long dz = (long) pos.z() - center.z();
 
-        return dx * dx + dy * dy + dz * dz <= radius * radius + radius;
+        long r2 = (long) radius * radius + radius;
+        return dx * dx + dy * dy + dz * dz <= r2;
     }
 
     public void forEach(@NotNull Consumer<BlockPos> action) {
@@ -134,7 +137,7 @@ public record SphereArea(@NotNull BlockPos center, int radius) implements AreaOf
         int cy = center.y();
         int cz = center.z();
 
-        List<BlockPos> list = new ArrayList<>(off.length / 3);
+        List<BlockPos> list = new ObjectArrayList<>(off.length / 3);
 
         for (int i = 0; i < off.length; i += 3) {
             list.add(new BlockPos(cx + off[i], cy + off[i + 1], cz + off[i + 2]));

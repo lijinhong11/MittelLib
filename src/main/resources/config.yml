@@ -7,4 +7,4 @@ date-time-format: yyyy-MM-dd HH:mm:ss
 
 # The countdown format
 # Usable placeholders: %days%, %hours%, %minutes%, %seconds%
-countdown-format: "&e%days%d &6%hours%h &a%minutes%m &b%seconds%s"
+countdown-format: "&e%days%d &6%hours%h &a%minutes%m &b%seconds%s&r"
