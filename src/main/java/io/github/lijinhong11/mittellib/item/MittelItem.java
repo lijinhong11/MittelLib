@@ -257,7 +257,7 @@ public class MittelItem implements ReadWriteObject {
         }
 
         if (newOne == null) {
-            newOne = new ItemStack(material, amount);
+            newOne = ItemStack.of(material, amount);
         }
 
         if (meta != null) {

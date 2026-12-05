@@ -146,51 +146,51 @@ public class ItemComponentSerializer {
         registerNonValued("unbreakable", DataComponentTypes.UNBREAKABLE);
 
         registerSimple(
-                "damage", Integer.class, DataComponentTypes.DAMAGE, (i, e) -> i.setData(DataComponentTypes.DAMAGE, e));
+                "damage", int.class, DataComponentTypes.DAMAGE, (i, e) -> i.setData(DataComponentTypes.DAMAGE, e));
         registerSimple(
                 "maxDamage",
-                Integer.class,
+                int.class,
                 DataComponentTypes.MAX_DAMAGE,
                 (i, e) -> i.setData(DataComponentTypes.MAX_DAMAGE, e));
         registerSimple(
                 "maxStackSize",
-                Integer.class,
+                int.class,
                 DataComponentTypes.MAX_STACK_SIZE,
                 (i, e) -> i.setData(DataComponentTypes.MAX_STACK_SIZE, e));
         registerSimple(
                 "enchantable",
-                Integer.class,
+                int.class,
                 DataComponentTypes.ENCHANTABLE,
                 (i, e) -> i.setData(DataComponentTypes.ENCHANTABLE, Enchantable.enchantable(e)));
 
         registerSimple(
                 "repairCost",
-                Integer.class,
+                int.class,
                 DataComponentTypes.REPAIR_COST,
                 (i, e) -> i.setData(DataComponentTypes.REPAIR_COST, e));
         registerSimple(
                 "enchantmentGlintOverride",
-                Boolean.class,
+                boolean.class,
                 DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE,
                 (i, e) -> i.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, e));
         registerSimple(
                 "minimumAttackCharge",
-                Float.class,
+                float.class,
                 DataComponentTypes.MINIMUM_ATTACK_CHARGE,
                 (i, e) -> i.setData(DataComponentTypes.MINIMUM_ATTACK_CHARGE, e));
         registerSimple(
                 "potionDurationScale",
-                Float.class,
+                float.class,
                 DataComponentTypes.POTION_DURATION_SCALE,
                 (i, e) -> i.setData(DataComponentTypes.POTION_DURATION_SCALE, e));
         registerSimple(
                 "mapId",
-                Integer.class,
+                int.class,
                 DataComponentTypes.MAP_ID,
                 (i, e) -> i.setData(DataComponentTypes.MAP_ID, MapId.mapId(e)));
         registerSimple(
                 "ominousBottleAmplifier",
-                Integer.class,
+                int.class,
                 DataComponentTypes.OMINOUS_BOTTLE_AMPLIFIER,
                 (i, e) -> i.setData(DataComponentTypes.OMINOUS_BOTTLE_AMPLIFIER, OminousBottleAmplifier.amplifier(e)));
 

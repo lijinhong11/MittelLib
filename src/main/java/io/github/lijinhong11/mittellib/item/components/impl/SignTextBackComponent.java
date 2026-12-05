@@ -32,6 +32,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.DyeColor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
+import org.checkerframework.common.value.qual.ArrayLenRange;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -39,7 +40,7 @@ import org.jspecify.annotations.NonNull;
 @ItemComponentSpec(key = "signTextBack", requiredVersion = MCVersion.V26_3_X)
 @AllArgsConstructor
 public final class SignTextBackComponent extends ReadWriteItemComponent {
-    private final @NotNull List<Component> lines;
+    private final @ArrayLenRange(to = 4) @NotNull List<Component> lines;
     private final @Nullable DyeColor color;
     private final boolean hasGlowingText;
 

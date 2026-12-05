@@ -285,7 +285,7 @@ public class MittelItemMeta implements ReadWriteObject {
 
         ConfigurationSection modelDataSection = cs.getConfigurationSection("customModelData");
         if (modelDataSection != null) {
-            ItemMeta meta = new ItemStack(Material.STONE).getItemMeta();
+            ItemMeta meta = ItemStack.of(Material.STONE).getItemMeta();
             if (meta != null) {
                 CustomModelDataComponent cmd = meta.getCustomModelDataComponent();
                 cmd.setFloats(modelDataSection.getFloatList("floats"));

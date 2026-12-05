@@ -53,7 +53,7 @@ dependencies {
 
     // content provider
     compileOnly("dev.lone:api-itemsadder:4.0.10")
-    compileOnly("com.nexomc:nexo:1.27.0")
+    compileOnly("com.nexomc:nexo:1.30.2")
     compileOnly("net.momirealms:craft-engine-core:26.8.1")
     compileOnly("net.momirealms:craft-engine-bukkit:26.8.1")
     compileOnly("io.th0rgal:oraxen:1.218.0")
