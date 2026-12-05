@@ -32,6 +32,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
 import org.checkerframework.common.value.qual.ArrayLenRange;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "chargedProjectiles")
 @NoArgsConstructor
@@ -73,7 +74,7 @@ public final class ChargedProjectilesComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         List<ConfigurationSection> configurationSections = projectiles.stream()
                 .map(i -> {
                     ConfigurationSection r = new YamlConfiguration();

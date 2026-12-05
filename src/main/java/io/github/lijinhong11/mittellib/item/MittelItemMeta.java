@@ -23,6 +23,7 @@ import io.github.lijinhong11.mittellib.item.meta.FireworkDefinition;
 import io.github.lijinhong11.mittellib.item.meta.MapDefinition;
 import io.github.lijinhong11.mittellib.item.meta.PotionDefinition;
 import io.github.lijinhong11.mittellib.item.meta.SkullDefinition;
+import io.github.lijinhong11.mittellib.utils.BukkitUtils;
 import io.github.lijinhong11.mittellib.utils.EnumUtils;
 import io.github.lijinhong11.mittellib.utils.components.ComponentUtils;
 import java.util.ArrayList;
@@ -36,6 +37,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -52,6 +54,7 @@ import org.jetbrains.annotations.Nullable;
 
 @EqualsAndHashCode(callSuper = false)
 @Data
+@SuppressWarnings("UnstableApiUsage")
 public class MittelItemMeta implements ReadWriteObject {
     private @Nullable Component displayName;
     private @Nullable List<Component> lore;
@@ -157,11 +160,25 @@ public class MittelItemMeta implements ReadWriteObject {
             lam.setColor(leatherArmorColor);
         }
 
+        meta.setUnbreakable(unbreakable);
+
         item.setItemMeta(meta);
     }
 
     @Override
     public void write(@NotNull ConfigurationSection cs) {
+        if (displayName != null) {
+            cs.set("displayName", ComponentUtils.serialize(displayName));
+        }
+
+        if (lore != null && !lore.isEmpty()) {
+            cs.set("lore", lore.stream().map(ComponentUtils::serialize).toList());
+        }
+
+        if (unbreakable) {
+            cs.set("unbreakable", true);
+        }
+
         if (itemFlags != null && !itemFlags.isEmpty()) {
             cs.set("itemFlags", itemFlags.stream().map(Enum::toString).toList());
         }
@@ -198,47 +215,85 @@ public class MittelItemMeta implements ReadWriteObject {
             colorSection.set("green", leatherArmorColor.getGreen());
             colorSection.set("blue", leatherArmorColor.getBlue());
         }
+
+        if (customModelDataComponent != null) {
+            ConfigurationSection modelDataSection = cs.createSection("customModelData");
+            modelDataSection.set("floats", customModelDataComponent.getFloats());
+            modelDataSection.set("flags", customModelDataComponent.getFlags());
+            modelDataSection.set("strings", customModelDataComponent.getStrings());
+            modelDataSection.set("colors", BukkitUtils.writeColors(customModelDataComponent.getColors()));
+        }
     }
 
-    @Override
-    public void read(@NotNull ConfigurationSection cs) {
+    static @NotNull MittelItemMeta readFromSection(@NotNull ConfigurationSection cs) {
+        return readFromSection(empty(), cs);
+    }
+
+    static @NotNull MittelItemMeta readFromSection(@NotNull MittelItemMeta target, @NotNull ConfigurationSection cs) {
         if (cs.contains("displayName")) {
             String displayName = cs.getString("displayName", "");
-            this.displayName = ComponentUtils.deserialize(displayName);
+            target.displayName = ComponentUtils.deserialize(displayName);
+        }
+
+        if (cs.contains("lore")) {
+            target.lore = cs.getStringList("lore").stream()
+                    .map(ComponentUtils::deserialize)
+                    .toList();
+            if (target.lore.isEmpty()) {
+                target.lore = null;
+            }
+        }
+
+        if (cs.contains("unbreakable")) {
+            target.unbreakable = cs.getBoolean("unbreakable", false);
         }
 
         if (cs.contains("itemFlags")) {
-            itemFlags = cs.getStringList("itemFlags").stream()
+            target.itemFlags = cs.getStringList("itemFlags").stream()
                     .map(s -> EnumUtils.readEnum(ItemFlag.class, s))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
-            if (itemFlags.isEmpty()) {
-                itemFlags = null;
+            if (target.itemFlags.isEmpty()) {
+                target.itemFlags = null;
             }
         }
 
         ConfigurationSection bannerSection = cs.getConfigurationSection("banner");
         if (bannerSection != null) {
-            banner = BannerDefinition.empty();
-            banner.read(bannerSection);
+            target.banner = new BannerDefinition(bannerSection);
         }
 
         ConfigurationSection skullSection = cs.getConfigurationSection("skull");
         if (skullSection != null) {
-            skull = SkullDefinition.empty();
-            skull.read(skullSection);
+            target.skull = new SkullDefinition(skullSection);
         }
 
         ConfigurationSection fireworkSection = cs.getConfigurationSection("firework");
         if (fireworkSection != null) {
-            firework = FireworkDefinition.empty();
-            firework.read(fireworkSection);
+            target.firework = new FireworkDefinition(fireworkSection);
         }
 
         ConfigurationSection mapSection = cs.getConfigurationSection("map");
         if (mapSection != null) {
-            map = MapDefinition.empty();
-            map.read(mapSection);
+            target.map = new MapDefinition(mapSection);
+        }
+
+        ConfigurationSection potionSection = cs.getConfigurationSection("potion");
+        if (potionSection != null) {
+            target.potion = new PotionDefinition(potionSection);
+        }
+
+        ConfigurationSection modelDataSection = cs.getConfigurationSection("customModelData");
+        if (modelDataSection != null) {
+            ItemMeta meta = new ItemStack(Material.STONE).getItemMeta();
+            if (meta != null) {
+                CustomModelDataComponent cmd = meta.getCustomModelDataComponent();
+                cmd.setFloats(modelDataSection.getFloatList("floats"));
+                cmd.setFlags(modelDataSection.getBooleanList("flags"));
+                cmd.setStrings(modelDataSection.getStringList("strings"));
+                cmd.setColors(BukkitUtils.toColors(modelDataSection.getMapList("colors")));
+                target.customModelDataComponent = cmd;
+            }
         }
 
         ConfigurationSection colorSection = cs.getConfigurationSection("leatherArmorColor");
@@ -247,8 +302,10 @@ public class MittelItemMeta implements ReadWriteObject {
             int red = colorSection.getInt("red", 0);
             int green = colorSection.getInt("green", 0);
             int blue = colorSection.getInt("blue", 0);
-            leatherArmorColor = Color.fromARGB(alpha, red, green, blue);
+            target.leatherArmorColor = Color.fromARGB(alpha, red, green, blue);
         }
+
+        return target;
     }
 
     public void setDisplayName(@NotNull String displayName) {

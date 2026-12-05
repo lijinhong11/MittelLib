@@ -129,7 +129,7 @@ public class ItemComponentSerializer {
         TYPE_KEYS.put(dataType, key);
     }
 
-    private static void registerNonValued(String key, DataComponentType.NonValued dataType) {
+    static void registerNonValued(String key, DataComponentType.NonValued dataType) {
         READERS.put(
                 key,
                 new ReadMethod(
@@ -322,7 +322,7 @@ public class ItemComponentSerializer {
                 (i, e) -> i.setData(DataComponentTypes.TROPICAL_FISH_PATTERN_COLOR, e));
     }
 
-    private static <T extends Enum<T>> void registerEnum(
+    static <T extends Enum<T>> void registerEnum(
             String key, Class<T> type, DataComponentType dataType, BiConsumer<ItemStack, T> applier) {
         registerSimple(key, String.class, dataType, (item, value) -> {
             T enumValue = EnumUtils.readEnum(type, value);
@@ -415,6 +415,15 @@ public class ItemComponentSerializer {
         }
 
         return rm.fromMinecraftComponent(context);
+    }
+
+    public static @Nullable ReadWriteItemComponent getFromMinecraftComponent(DataComponentType.NonValued type) {
+        String key = TYPE_KEYS.get(type);
+        if (key == null || !READERS.containsKey(key)) {
+            return null;
+        }
+
+        return new SimpleItemComponent<>(key, true, (item, _) -> item.setData(type));
     }
 
     private static <T> SimpleItemComponent<T> getSimpleValuedComponent(

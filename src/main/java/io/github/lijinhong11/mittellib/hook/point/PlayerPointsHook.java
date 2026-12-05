@@ -22,7 +22,7 @@ import org.black_ixx.playerpoints.PlayerPointsAPI;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 
-//TODO: recode and support more plugins
+// TODO: recode and support more plugins
 
 public class PlayerPointsHook {
     private static PlayerPointsAPI pointsAPI;

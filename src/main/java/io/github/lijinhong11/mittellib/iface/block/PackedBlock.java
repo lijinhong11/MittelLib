@@ -50,4 +50,10 @@ public interface PackedBlock {
      * @return the block data of the block
      */
     @Nullable BlockData blockData();
+
+    /**
+     * Check the block is similar to this block
+     * @return true if the block is similar to this block, false otherwise
+     */
+    boolean isSimilar(PackedBlock block);
 }

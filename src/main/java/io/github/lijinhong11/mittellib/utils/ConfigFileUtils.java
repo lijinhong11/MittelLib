@@ -23,9 +23,13 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.logging.Level;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.configuration.file.YamlConfigurationOptions;
@@ -33,8 +37,10 @@ import org.bukkit.plugin.Plugin;
 
 @UtilityClass
 public class ConfigFileUtils {
+    private static final Pattern PLACEHOLDER = Pattern.compile("%[A-Za-z0-9_.-]+%");
+
     /**
-     * Complete configuration(key and value, comments, etc)
+     * Complete configuration(key and value, comments, etc.)
      *
      * @param resourceFile the resource file you want to complete
      */
@@ -84,10 +90,11 @@ public class ConfigFileUtils {
             List<?> list2 = configuration2.getList(key);
             if (list2 == null) {
                 configuration2.set(key, value);
-            } else if (defaultList.size() > list2.size()) {
-                List<Object> completedList = new ArrayList<>(list2);
-                completedList.addAll(defaultList.subList(list2.size(), defaultList.size()));
-                configuration2.set(key, completedList);
+            } else {
+                List<Object> completedList = completeList(defaultList, list2);
+                if (!completedList.equals(list2)) {
+                    configuration2.set(key, completedList);
+                }
             }
         }
 
@@ -98,6 +105,92 @@ public class ConfigFileUtils {
         if (!configuration.getComments(key).equals(configuration2.getComments(key))) {
             configuration2.setComments(key, configuration.getComments(key));
         }
+    }
+
+    private static List<Object> completeList(List<?> defaultList, List<?> existingList) {
+        List<String> defaultKeys = signatures(defaultList);
+        List<String> existingKeys = signatures(existingList);
+
+        Map<String, Integer> defaultCounts = new HashMap<>();
+        for (String defaultKey : defaultKeys) {
+            defaultCounts.merge(defaultKey, 1, Integer::sum);
+        }
+
+        int existingSize = existingList.size();
+        int defaultSize = defaultList.size();
+        int[][] common = new int[existingSize + 1][defaultSize + 1];
+        for (int existingIndex = existingSize - 1; existingIndex >= 0; existingIndex--) {
+            for (int defaultIndex = defaultSize - 1; defaultIndex >= 0; defaultIndex--) {
+                common[existingIndex][defaultIndex] = existingKeys
+                                .get(existingIndex)
+                                .equals(defaultKeys.get(defaultIndex))
+                        ? common[existingIndex + 1][defaultIndex + 1] + 1
+                        : Math.max(common[existingIndex + 1][defaultIndex], common[existingIndex][defaultIndex + 1]);
+            }
+        }
+
+        List<Object> merged = new ArrayList<>(Math.max(existingSize, defaultSize));
+        List<String> mergedKeys = new ArrayList<>(merged.size());
+        List<Boolean> fromDefaults = new ArrayList<>(merged.size());
+        int existingIndex = 0;
+        int defaultIndex = 0;
+        while (existingIndex < existingSize || defaultIndex < defaultSize) {
+            boolean matched = existingIndex < existingSize
+                    && defaultIndex < defaultSize
+                    && existingKeys.get(existingIndex).equals(defaultKeys.get(defaultIndex));
+            boolean keepExisting = !matched
+                    && existingIndex < existingSize
+                    && (defaultIndex == defaultSize
+                            || common[existingIndex + 1][defaultIndex] >= common[existingIndex][defaultIndex + 1]);
+            if (matched || keepExisting) {
+                merged.add(existingList.get(existingIndex));
+                mergedKeys.add(existingKeys.get(existingIndex));
+                fromDefaults.add(false);
+                existingIndex++;
+                if (matched) {
+                    defaultIndex++;
+                }
+            } else {
+                merged.add(defaultList.get(defaultIndex));
+                mergedKeys.add(defaultKeys.get(defaultIndex));
+                fromDefaults.add(true);
+                defaultIndex++;
+            }
+        }
+
+        List<Object> completedList = new ArrayList<>(merged.size());
+        Map<String, Integer> kept = new HashMap<>();
+        for (int index = 0; index < merged.size(); index++) {
+            String key = mergedKeys.get(index);
+            Integer allowed = defaultCounts.get(key);
+            if (!key.isEmpty() && !fromDefaults.get(index) && allowed != null && kept.getOrDefault(key, 0) >= allowed) {
+                continue;
+            }
+            completedList.add(merged.get(index));
+            kept.merge(key, 1, Integer::sum);
+        }
+        return completedList;
+    }
+
+    private static List<String> signatures(List<?> list) {
+        List<String> signatures = new ArrayList<>(list.size());
+        for (Object entry : list) {
+            signatures.add(signature(entry));
+        }
+        return signatures;
+    }
+
+    private static String signature(Object entry) {
+        if (!(entry instanceof String text)) {
+            return String.valueOf(entry);
+        }
+
+        Matcher matcher = PLACEHOLDER.matcher(text);
+        StringBuilder builder = new StringBuilder();
+        while (matcher.find()) {
+            builder.append(matcher.group()).append(' ');
+        }
+        return builder.isEmpty() ? text.trim() : builder.toString();
     }
 
     /**

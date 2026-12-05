@@ -31,6 +31,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "tooltipDisplay")
 @NoArgsConstructor
@@ -59,7 +60,7 @@ public final class TooltipDisplayComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set("hideTooltip", hideTooltip);
         cs.set(
                 "hiddenComponents",

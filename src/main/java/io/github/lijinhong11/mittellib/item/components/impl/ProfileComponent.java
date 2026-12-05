@@ -38,6 +38,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.profile.PlayerTextures;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "profile")
 @SuppressWarnings("unchecked")
@@ -128,7 +129,7 @@ public final class ProfileComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         List<Map<String, String>> propertiesMap = properties.stream()
                 .map(s -> {
                     Map<String, String> map = new HashMap<>();

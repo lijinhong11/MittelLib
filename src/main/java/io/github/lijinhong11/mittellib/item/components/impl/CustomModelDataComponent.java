@@ -32,6 +32,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "modelData")
 @RequiredArgsConstructor
@@ -73,7 +74,7 @@ public final class CustomModelDataComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set("floats", floats);
         cs.set("flags", flags);
         cs.set("strings", strings);

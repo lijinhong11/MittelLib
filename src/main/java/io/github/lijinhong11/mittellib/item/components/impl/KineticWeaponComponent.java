@@ -35,6 +35,7 @@ import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "kineticWeapon")
 @AllArgsConstructor
@@ -86,7 +87,7 @@ public final class KineticWeaponComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         ConfigurationSection dismountCondition = cs.createSection("dismount");
         ConfigurationSection knockbackCondition = cs.createSection("knockback");
         ConfigurationSection damageCondition = cs.createSection("damage");

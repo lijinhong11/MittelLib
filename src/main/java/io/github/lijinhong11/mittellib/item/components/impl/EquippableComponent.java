@@ -40,6 +40,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "equippable")
 @RequiredArgsConstructor
@@ -171,7 +172,7 @@ public final class EquippableComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set("slot", slot.toString());
         if (equipSound != null) {
             cs.set("equipSound", equipSound.asString());

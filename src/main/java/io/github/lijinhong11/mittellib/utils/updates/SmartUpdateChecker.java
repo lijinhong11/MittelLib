@@ -17,6 +17,7 @@
 */
 package io.github.lijinhong11.mittellib.utils.updates;
 
+import io.github.lijinhong11.mittellib.utils.updates.AbstractUpdateChecker.CheckResult;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -32,6 +33,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 /**
  * Selects an update service according to the server's public IP location.
  * Mainland China servers use NexusMC, while all other servers use Modrinth.
+ * When a request to the selected service fails, the other service is used instead.
+ * A service that simply has no version matching this server is not treated as a failure.
  */
 public class SmartUpdateChecker {
     private static final URI LOCATION_URI = URI.create("https://www.cloudflare.com/cdn-cgi/trace");
@@ -78,17 +81,34 @@ public class SmartUpdateChecker {
 
     /**
      * Detects the server location and starts an asynchronous update check.
+     * Only a failed request to the selected service switches to the other service; a service
+     * that has no matching versions does not.
      */
     public void check() {
-        CompletableFuture.runAsync(() -> {
-            boolean useNexusMC = isMainlandChinaServer();
-            plugin.getLogger().info("Using " + (useNexusMC ? "NexusMC" : "Modrinth") + " for update checks.");
-            if (useNexusMC) {
-                new NexusMCUpdateChecker(plugin, nexusResourceId, adminJoinMessage).check();
-            } else {
-                new ModrinthUpdateChecker(plugin, modrinthProjectId, adminJoinMessage).check();
-            }
+        CompletableFuture.supplyAsync(this::isMainlandChinaServer).thenCompose(useNexusMC -> {
+            String preferred = useNexusMC ? "NexusMC" : "Modrinth";
+            String fallback = useNexusMC ? "Modrinth" : "NexusMC";
+            plugin.getLogger().info("Using " + preferred + " for update checks.");
+            return checkWith(useNexusMC).thenCompose(result -> {
+                if (result != CheckResult.FAILURE) {
+                    return CompletableFuture.completedFuture(result);
+                }
+                plugin.getLogger().warning(preferred + " update request failed; switching to " + fallback + ".");
+                return checkWith(!useNexusMC).thenApply(fallbackResult -> {
+                    if (fallbackResult == CheckResult.FAILURE) {
+                        plugin.getLogger().warning("Update check failed on both NexusMC and Modrinth.");
+                    }
+                    return fallbackResult;
+                });
+            });
         });
+    }
+
+    private CompletableFuture<CheckResult> checkWith(boolean useNexusMC) {
+        AbstractUpdateChecker checker = useNexusMC
+                ? new NexusMCUpdateChecker(plugin, nexusResourceId, adminJoinMessage)
+                : new ModrinthUpdateChecker(plugin, modrinthProjectId, adminJoinMessage);
+        return checker.checkResultAsync();
     }
 
     private boolean isMainlandChinaServer() {

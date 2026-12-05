@@ -31,6 +31,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.meta.MapMeta;
 import org.bukkit.map.MapView;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 @EqualsAndHashCode(callSuper = false)
 @Data
@@ -48,12 +49,8 @@ public class MapDefinition implements ReadWriteObject {
         return new MapDefinition(MapViewDefinition.fromMapView(meta.getMapView()), meta.isScaling(), meta.getColor());
     }
 
-    public MapDefinition(ConfigurationSection cs) {
-        read(cs);
-    }
-
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         if (mapView != null) {
             mapView.write(cs.createSection("view"));
         }
@@ -69,11 +66,9 @@ public class MapDefinition implements ReadWriteObject {
         }
     }
 
-    @Override
-    public void read(ConfigurationSection cs) {
+    public MapDefinition(ConfigurationSection cs) {
         if (cs.contains("view") && cs.isConfigurationSection("view")) {
-            mapView = MapViewDefinition.empty();
-            mapView.read(cs.getConfigurationSection("view"));
+            mapView = new MapViewDefinition(cs.getConfigurationSection("view"));
         }
 
         scaling = cs.getBoolean("scaling", false);
@@ -136,10 +131,6 @@ public class MapDefinition implements ReadWriteObject {
                     mv.isUnlimitedTracking());
         }
 
-        public MapViewDefinition(ConfigurationSection cs) {
-            read(cs);
-        }
-
         public void applyTo(MapView mv) {
             mv.setWorld(world);
             mv.setCenterX(centerX);
@@ -151,7 +142,7 @@ public class MapDefinition implements ReadWriteObject {
         }
 
         @Override
-        public void write(ConfigurationSection cs) {
+        public void write(@NonNull ConfigurationSection cs) {
             cs.set("world", world.getName());
             cs.set("centerX", centerX);
             cs.set("centerZ", centerZ);
@@ -161,8 +152,7 @@ public class MapDefinition implements ReadWriteObject {
             cs.set("unlimitedTracking", unlimitedTracking);
         }
 
-        @Override
-        public void read(ConfigurationSection cs) {
+        public MapViewDefinition(ConfigurationSection cs) {
             String w = cs.getString("world", "NULL_");
             int centerX = cs.getInt("centerX");
             int centerZ = cs.getInt("centerZ");

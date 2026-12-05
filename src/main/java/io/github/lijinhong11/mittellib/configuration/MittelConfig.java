@@ -41,7 +41,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A class for handling onfiguration
+ * A class for handling configuration
  */
 public class MittelConfig {
     private YamlConfiguration backend;
@@ -153,10 +153,22 @@ public class MittelConfig {
         return ComponentUtils.deserialize(s);
     }
 
-    public @NotNull String requireString(@NotNull String path) {
+    public @NotNull String getStringNotMissing(@NotNull String path) {
         String value = getString(path);
+        if (!contains(path)) {
+            backend.set(path, "");
+        }
         if (value == null) {
-            throw new IllegalStateException("Missing required config path: " + path);
+            throw new IllegalStateException("Value should not be null: " + path);
+        }
+        return value;
+    }
+
+    public int requireInteger(@NotNull String path, int min, int max) {
+        int value = getInt(path);
+        if (value < min || value > max) {
+            throw new IllegalStateException("Value of the config path " + path + " should between the range: [" + min
+                    + "," + max + "], but found:" + value);
         }
         return value;
     }

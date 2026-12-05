@@ -147,5 +147,11 @@ public class CraftEngineContentProvider implements ContentProvider {
         public @NotNull BlockData blockData() {
             return CraftEngineBlocks.getBukkitBlockData(block.defaultState());
         }
+
+        @Override
+        public boolean isSimilar(PackedBlock block) {
+            return block instanceof PackedCraftEngineBlock(BlockDefinition block1)
+                    && block1.id().equals(this.block.id());
+        }
     }
 }

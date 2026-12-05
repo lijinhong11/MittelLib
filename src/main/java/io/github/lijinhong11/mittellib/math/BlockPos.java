@@ -36,10 +36,6 @@ public final class BlockPos implements Comparable<BlockPos>, ReadWriteObject {
     private @Range(from = Integer.MIN_VALUE + 1, to = Integer.MAX_VALUE - 1) int y = 0;
     private @Range(from = Integer.MIN_VALUE + 1, to = Integer.MAX_VALUE - 1) int z = 0;
 
-    public BlockPos(final @NotNull ConfigurationSection cs) {
-        read(cs);
-    }
-
     /**
      * Get x coordinate
      * @return the x coordinate
@@ -183,7 +179,11 @@ public final class BlockPos implements Comparable<BlockPos>, ReadWriteObject {
     }
 
     /**
-     * Converts this BlockPos to a long number which represents this BlockPos
+     * Converts this BlockPos to a long number which represents this BlockPos.
+     *
+     * <p>The key keeps the low 27 bits of x and z and the low 10 bits of y, so positions that
+     * differ by a multiple of those ranges share the same key. Use {@link #equals(Object)} when
+     * positions must be compared exactly.
      *
      * @return a long number which represents this BlockPos
      */
@@ -200,7 +200,11 @@ public final class BlockPos implements Comparable<BlockPos>, ReadWriteObject {
 
     @Override
     public int hashCode() {
-        return Long.hashCode(getBlockKey());
+        int hash = 17;
+        hash = 31 * hash + x;
+        hash = 31 * hash + y;
+        hash = 31 * hash + z;
+        return hash;
     }
 
     @Override
@@ -226,8 +230,7 @@ public final class BlockPos implements Comparable<BlockPos>, ReadWriteObject {
         cs.set("z", z);
     }
 
-    @Override
-    public void read(@NotNull ConfigurationSection cs) {
+    public BlockPos(final @NotNull ConfigurationSection cs) {
         x = cs.getInt("x");
         y = cs.getInt("y");
         z = cs.getInt("z");

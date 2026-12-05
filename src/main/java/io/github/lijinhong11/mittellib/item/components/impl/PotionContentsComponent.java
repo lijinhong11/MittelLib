@@ -38,6 +38,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionType;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "potionContents")
 @AllArgsConstructor
@@ -76,7 +77,7 @@ public final class PotionContentsComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         if (color != null) {
             ConfigurationSection colorSection = cs.createSection("color");
             colorSection.set("alpha", color.getAlpha());

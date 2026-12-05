@@ -32,6 +32,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "instrument")
 @AllArgsConstructor
@@ -70,7 +71,7 @@ public final class InstrumentComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         NamespacedKey key = RegistryAccess.registryAccess()
                 .getRegistry(RegistryKey.INSTRUMENT)
                 .getKey(instrument);

@@ -11,9 +11,9 @@ import java.nio.charset.StandardCharsets
 plugins {
     java
     signing
-    id("xyz.jpenilla.run-paper") version "3.0.2"
+    id("xyz.jpenilla.run-paper") version "3.1.0"
     id("com.vanniktech.maven.publish") version "0.36.0"
-    id("com.diffplug.spotless") version "8.9.0"
+    id("com.diffplug.spotless") version "8.12.0"
     id("io.freefair.lombok") version "9.5.0"
     id("io.github.lijinhong11.nexusmcpublisher") version "1.0.7"
 }
@@ -38,7 +38,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.2.build.+")
+    compileOnly("io.papermc.paper:paper-api:26.3.build.+")
 
     // libraries
     implementation("org.reflections:reflections:0.10.2")
@@ -73,7 +73,7 @@ dependencies {
 }
 
 tasks.runServer {
-    minecraftVersion("26.1.2")
+    minecraftVersion("26.3")
 }
 
 spotless {

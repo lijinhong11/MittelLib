@@ -25,6 +25,7 @@ import io.papermc.paper.datacomponent.item.BundleContents;
 import java.util.List;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "bundleContents")
 public final class BundleContentsComponent extends ReadWriteItemComponent {
@@ -52,7 +53,7 @@ public final class BundleContentsComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         ContainerComponent.writeItems(cs, contents);
     }
 }

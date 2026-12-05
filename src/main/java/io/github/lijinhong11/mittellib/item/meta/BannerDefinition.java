@@ -35,6 +35,7 @@ import org.bukkit.block.banner.PatternType;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.meta.BannerMeta;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 @EqualsAndHashCode(callSuper = false)
 @AllArgsConstructor
@@ -51,10 +52,6 @@ public class BannerDefinition implements ReadWriteObject {
 
     public static BannerDefinition fromBannerMeta(BannerMeta bannerMeta) {
         return new BannerDefinition(bannerMeta.getPatterns());
-    }
-
-    public BannerDefinition(ConfigurationSection cs) {
-        read(cs);
     }
 
     @NotNull public Pattern getPattern(int index) {
@@ -78,7 +75,7 @@ public class BannerDefinition implements ReadWriteObject {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         List<String> stringPatterns = new ArrayList<>();
         for (Pattern pattern : bannerPatterns) {
             stringPatterns.add(pattern.getColor() + ";" + REGISTRY.getKey(pattern.getPattern()));
@@ -87,14 +84,10 @@ public class BannerDefinition implements ReadWriteObject {
         cs.set("patterns", stringPatterns);
     }
 
-    @Override
-    public void read(ConfigurationSection cs) {
-        List<String> stringPatterns = cs.getStringList("patterns");
-        if (stringPatterns.isEmpty()) {
-            return;
-        }
+    public BannerDefinition(ConfigurationSection cs) {
+        this.bannerPatterns = new ArrayList<>();
 
-        bannerPatterns.clear();
+        List<String> stringPatterns = cs.getStringList("patterns");
         for (String s : stringPatterns) {
             String[] parts = s.split(";", 2);
             if (parts.length != 2) {

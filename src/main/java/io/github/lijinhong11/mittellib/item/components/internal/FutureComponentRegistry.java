@@ -18,14 +18,26 @@
 package io.github.lijinhong11.mittellib.item.components.internal;
 
 import io.github.lijinhong11.mittellib.utils.enums.MCVersion;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.VillagerFood;
+import org.bukkit.DyeColor;
 
 @SuppressWarnings({"unchecked", ""})
 class FutureComponentRegistry {
-    static {
-    }
-
     static void register() {
         MCVersion mcv = MCVersion.getCurrent();
-        if (mcv.isAtLeast(MCVersion.V26_2_X)) {}
+        if (mcv.isAtLeast(MCVersion.V26_3_X)) {
+            ItemComponentSerializer.registerNonValued("waxed", DataComponentTypes.WAXED);
+            ItemComponentSerializer.registerEnum(
+                    "cushionColor",
+                    DyeColor.class,
+                    DataComponentTypes.CUSHION_COLOR,
+                    (i, e) -> i.setData(DataComponentTypes.CUSHION_COLOR, e));
+            ItemComponentSerializer.registerSimple(
+                    "villagerFood",
+                    Integer.class,
+                    DataComponentTypes.VILLAGER_FOOD,
+                    (i, e) -> i.setData(DataComponentTypes.VILLAGER_FOOD, VillagerFood.villagerFood(e)));
+        }
     }
 }

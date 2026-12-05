@@ -123,9 +123,10 @@ public final class NexusMCUpdateChecker extends AbstractUpdateChecker {
 
         List<FileInfo> matchingFiles =
                 version.files.stream().filter(this::matchesFile).toList();
-        return matchingFiles.stream().filter(file -> file.isPrimary).findFirst().orElseGet(() -> matchingFiles.stream()
+        return matchingFiles.stream()
+                .filter(file -> file.isPrimary)
                 .findFirst()
-                .orElse(null));
+                .orElseGet(() -> matchingFiles.stream().findFirst().orElse(null));
     }
 
     private boolean matchesFile(FileInfo file) {

@@ -30,6 +30,7 @@ import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "containerLoot")
 @RequiredArgsConstructor
@@ -56,7 +57,7 @@ public final class ContainerLootComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set("lootTable", lootTable.asString());
 
         if (seed != 0) {

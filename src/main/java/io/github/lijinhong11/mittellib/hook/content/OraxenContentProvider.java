@@ -26,7 +26,6 @@ import io.th0rgal.oraxen.items.ItemBuilder;
 import io.th0rgal.oraxen.mechanics.Mechanic;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import org.bukkit.Location;
 import org.bukkit.block.data.BlockData;
@@ -114,7 +113,13 @@ public class OraxenContentProvider implements ContentProvider {
 
         @Override
         public @Nullable BlockData blockData() {
-            return OraxenBlocks.getOraxenBlockData(mechanic.getItemID()); //the block is proved not null
+            return OraxenBlocks.getOraxenBlockData(mechanic.getItemID()); // the block is proved not null
+        }
+
+        @Override
+        public boolean isSimilar(PackedBlock block) {
+            return block instanceof PackedOraxenBlock(Mechanic mechanic1)
+                    && mechanic1.getItemID().equals(mechanic.getItemID());
         }
     }
 }

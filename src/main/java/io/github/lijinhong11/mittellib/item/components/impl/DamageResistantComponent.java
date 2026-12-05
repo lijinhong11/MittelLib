@@ -34,6 +34,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.damage.DamageType;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "damageResistant", requiredVersion = MCVersion.V26_1_X)
 public final class DamageResistantComponent extends ReadWriteItemComponent {
@@ -69,7 +70,7 @@ public final class DamageResistantComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set(
                 "damageResistants",
                 types.values().stream().map(key -> key.key().asString()).toList());

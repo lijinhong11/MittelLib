@@ -1,0 +1,4 @@
+1. 移除了 ReadWriteObject#read(ConfigurationSection) 改为static read方法或构造器
+2. 修复 MittelItemMeta 部分字段无法正确序列化的问题
+3. MittelItem#component 支持 DataComponentType.NonValued 组件
+4. 同步 MC 26.3 物品数据组件：attackAnimation、interactAnimation、cushionColor、mobVisibility、providesPotteryPattern、signTextFront、signTextBack、villagerFood、waxed

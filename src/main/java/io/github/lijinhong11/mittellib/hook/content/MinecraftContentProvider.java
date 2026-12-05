@@ -122,5 +122,10 @@ public class MinecraftContentProvider implements ContentProvider {
         public @NotNull BlockData blockData() {
             return material.createBlockData();
         }
+
+        @Override
+        public boolean isSimilar(PackedBlock block) {
+            return block instanceof PackedMinecraftBlock(Material material1) && material1.equals(material);
+        }
     }
 }

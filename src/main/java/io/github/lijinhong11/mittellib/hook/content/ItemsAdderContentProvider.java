@@ -114,5 +114,11 @@ public class ItemsAdderContentProvider implements ContentProvider {
         public @NotNull BlockData blockData() {
             return block.getBaseBlockData().clone();
         }
+
+        @Override
+        public boolean isSimilar(PackedBlock block) {
+            return block instanceof PackedItemsAdderBlock(CustomBlock block1)
+                    && block1.getNamespacedID().equals(this.block.getNamespacedID());
+        }
     }
 }

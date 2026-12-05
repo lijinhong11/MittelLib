@@ -33,6 +33,7 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionType;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 @EqualsAndHashCode(callSuper = false)
 @Data
@@ -50,12 +51,8 @@ public class PotionDefinition implements ReadWriteObject {
         return new PotionDefinition(potion.getBasePotionType(), potion.getCustomEffects(), potion.getColor());
     }
 
-    public PotionDefinition(ConfigurationSection cs) {
-        read(cs);
-    }
-
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         if (type != null) {
             cs.set("type", type.key().asString());
         }
@@ -78,8 +75,7 @@ public class PotionDefinition implements ReadWriteObject {
         }
     }
 
-    @Override
-    public void read(ConfigurationSection cs) {
+    public PotionDefinition(ConfigurationSection cs) {
         NamespacedKey type = BukkitUtils.getNamespacedKey(cs.getString("type"));
         if (type != null) {
             this.type = Registry.POTION.get(type);

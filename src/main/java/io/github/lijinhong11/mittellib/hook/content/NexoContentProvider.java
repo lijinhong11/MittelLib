@@ -106,5 +106,11 @@ public class NexoContentProvider implements ContentProvider {
         public @Nullable BlockData blockData() {
             return mechanic.createBlockData();
         }
+
+        @Override
+        public boolean isSimilar(PackedBlock block) {
+            return block instanceof PackedNexoBlock(CustomBlockMechanic mechanic1)
+                    && mechanic1.getItemID().equals(mechanic.getItemID());
+        }
     }
 }

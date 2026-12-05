@@ -27,6 +27,7 @@ import lombok.AllArgsConstructor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "useRemainder")
 @AllArgsConstructor
@@ -58,7 +59,7 @@ public final class UseRemainderComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         MittelItem mittelItem = new MittelItem(transfromInto);
         ConfigurationSection transformInto = cs.createSection("transformInto");
         mittelItem.write(transformInto);

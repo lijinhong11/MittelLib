@@ -33,6 +33,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.checkerframework.checker.index.qual.Positive;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "useCooldown")
 @SuppressWarnings("UnstableApiUsage")
@@ -80,7 +81,7 @@ public final class UseCooldownComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set("seconds", cooldown);
 
         if (cooldownGroup != null) {

@@ -26,6 +26,7 @@ import lombok.Getter;
 import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 /**
  * THIS IS A UNIVERSAL COMPONENT FOR PRIMITIVES and NAMESPACED KEYS
@@ -64,7 +65,7 @@ public final class SimpleItemComponent<T> extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         switch (value) {
             case Key k -> cs.set(key, k.asString());
             case Enum<?> enumValue -> cs.set(key, enumValue.name());

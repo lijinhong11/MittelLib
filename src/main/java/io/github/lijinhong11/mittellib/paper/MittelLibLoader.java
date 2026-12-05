@@ -24,6 +24,7 @@ import org.eclipse.aether.artifact.DefaultArtifact;
 import org.eclipse.aether.graph.Dependency;
 import org.eclipse.aether.repository.RemoteRepository;
 
+@SuppressWarnings("UnstableApiUsage")
 public class MittelLibLoader implements PluginLoader {
     @Override
     public void classloader(PluginClasspathBuilder classpathBuilder) {
@@ -37,9 +38,9 @@ public class MittelLibLoader implements PluginLoader {
         mlr.addDependency(new Dependency(new DefaultArtifact("org.reflections:reflections:0.10.2"), null));
         mlr.addDependency(new Dependency(new DefaultArtifact("org.bstats:bstats-bukkit:3.2.1"), null));
         mlr.addDependency(new Dependency(new DefaultArtifact("io.github.lijinhong11:MDatabase:1.2.1"), null));
-        mlr.addDependency(new Dependency(new DefaultArtifact("com.ezylang:EvalEx:3.7.0"), null));
+        mlr.addDependency(new Dependency(new DefaultArtifact("com.ezylang:EvalEx:3.8.0"), null));
         mlr.addDependency(new Dependency(new DefaultArtifact("com.cronutils:cron-utils:9.2.1"), null));
-        mlr.addDependency(new Dependency(new DefaultArtifact("dev.faststats.metrics:bukkit:0.30.2"), null));
+        mlr.addDependency(new Dependency(new DefaultArtifact("dev.faststats.metrics:bukkit:0.33.0"), null));
 
         classpathBuilder.addLibrary(mlr);
     }

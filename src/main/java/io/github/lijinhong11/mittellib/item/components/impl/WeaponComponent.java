@@ -28,6 +28,7 @@ import lombok.NoArgsConstructor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "weapon")
 @NoArgsConstructor
@@ -55,7 +56,7 @@ public final class WeaponComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set("damagePerAttack", itemDamagePerAttack);
         cs.set("disableBlockingForSeconds", disableBlockingForSeconds);
     }

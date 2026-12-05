@@ -28,8 +28,9 @@ import lombok.NoArgsConstructor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Range;
+import org.jspecify.annotations.NonNull;
 
-@ItemComponentSpec(key = " attackRange")
+@ItemComponentSpec(key = "attackRange")
 @NoArgsConstructor
 @AllArgsConstructor
 public final class AttackRangeComponent extends ReadWriteItemComponent {
@@ -81,7 +82,7 @@ public final class AttackRangeComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set("minReach", minReach);
         cs.set("maxReach", maxReach);
         cs.set("minCreativeReach", minCreativeReach);

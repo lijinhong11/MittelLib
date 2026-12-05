@@ -38,6 +38,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "consumable")
 @NoArgsConstructor
@@ -96,7 +97,7 @@ public final class ConsumableComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set("consumeSeconds", consumeSeconds);
         cs.set("animation", animation.toString());
         cs.set("sound", sound.asString());

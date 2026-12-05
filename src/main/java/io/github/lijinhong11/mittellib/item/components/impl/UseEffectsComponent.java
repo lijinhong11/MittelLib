@@ -29,6 +29,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.jetbrains.annotations.Range;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "useEffects")
 @NoArgsConstructor
@@ -59,7 +60,7 @@ public final class UseEffectsComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set("canSprint", canSprint);
         cs.set("interactVibrations", interactVibrations);
         cs.set("speedMultiplier", speedMultiplier);

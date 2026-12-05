@@ -54,16 +54,27 @@ public abstract sealed class AbstractUpdateChecker permits ModrinthUpdateChecker
         }
     }
 
-    /** Starts an asynchronous update check. */
+    /**
+     * Starts an asynchronous update check.
+     */
     public final void check() {
-        CompletableFuture.runAsync(() -> {
+        checkResultAsync().thenApply(result -> result == CheckResult.SUCCESS);
+    }
+
+    /**
+     * Starts an asynchronous update check that reports how the check ended.
+     *
+     * @return a future completed with the outcome of the check
+     */
+    public final CompletableFuture<CheckResult> checkResultAsync() {
+        return CompletableFuture.supplyAsync(() -> {
             try {
                 LatestUpdate latest = findLatestUpdate();
                 if (latest == null
                         || latest.version() == null
                         || latest.version().isBlank()) {
                     plugin.getLogger().info("No " + serviceName() + " updates found.");
-                    return;
+                    return CheckResult.NO_MATCH;
                 }
 
                 String currentVersion = plugin.getDescription().getVersion();
@@ -79,10 +90,30 @@ public abstract sealed class AbstractUpdateChecker permits ModrinthUpdateChecker
                     plugin.getComponentLogger()
                             .info(Component.text(plugin.getName() + " is up to date on " + serviceName() + "."));
                 }
+                return CheckResult.SUCCESS;
             } catch (Exception exception) {
                 plugin.getLogger().warning(serviceName() + " update check error: " + exception.getMessage());
+                return CheckResult.FAILURE;
             }
         });
+    }
+
+    /**
+     * Outcome of a single update check.
+     */
+    public enum CheckResult {
+        /**
+         * The service returned version data.
+         */
+        SUCCESS,
+        /**
+         * The service responded but has no version matching this server.
+         */
+        NO_MATCH,
+        /**
+         * The service could not be reached or returned an error.
+         */
+        FAILURE
     }
 
     protected abstract LatestUpdate findLatestUpdate() throws Exception;

@@ -27,6 +27,7 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "deathProtection")
 @AllArgsConstructor
@@ -52,7 +53,7 @@ public final class DeathProtectionComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         if (effects != null && !effects.isEmpty()) {
             ComponentCommons.writeConsumeEffects(effects, cs);
         }

@@ -28,6 +28,7 @@ import java.util.List;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "container")
 public final class ContainerComponent extends ReadWriteItemComponent {
@@ -55,7 +56,7 @@ public final class ContainerComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         writeItems(cs, contents);
     }
 

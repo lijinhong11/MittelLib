@@ -30,6 +30,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "piercingWeapon")
 @AllArgsConstructor
@@ -65,7 +66,7 @@ public final class PiercingWeaponComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         if (sound != null) {
             cs.set("sound", sound.asString());
         }

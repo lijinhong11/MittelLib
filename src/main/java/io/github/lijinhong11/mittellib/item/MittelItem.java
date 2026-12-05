@@ -38,12 +38,14 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ItemType;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @EqualsAndHashCode(callSuper = false)
 @Data
+@SuppressWarnings("UnstableApiUsage")
 public class MittelItem implements ReadWriteObject {
     private @Nullable ContentProvider itemProvider = null;
     private @Nullable String itemIdByProvider = null;
@@ -110,17 +112,16 @@ public class MittelItem implements ReadWriteObject {
      * @throws IllegalArgumentException if the material doesn't support item metas
      */
     public static @NotNull MittelItem readFromSection(@NotNull ConfigurationSection cs) {
-        MittelItem item = new MittelItem();
-        item.read(cs);
-        return item;
+        return new MittelItem(cs);
     }
 
     @Contract(value = "_ -> this", mutates = "this")
     @CanIgnoreReturnValue
     public @NotNull MittelItem applyFromItemStack(@NotNull ItemStack itemStack) {
         try {
-            itemStack.getType().asItemType().getItemMetaClass();
-        } catch (UnsupportedOperationException ex) {
+            ItemType it = itemStack.getType().asItemType();
+            Objects.requireNonNull(it).getItemMetaClass();
+        } catch (UnsupportedOperationException | NullPointerException ex) {
             throw new IllegalArgumentException("Only allow items which can have item meta");
         }
 
@@ -161,12 +162,11 @@ public class MittelItem implements ReadWriteObject {
         }
     }
 
-    @Override
-    public void read(@NotNull ConfigurationSection cs) {
+    public MittelItem(@NotNull ConfigurationSection cs) {
         Material material = Material.BARRIER;
 
         if (cs.contains("provider")) {
-            String provider = cs.getString("provider");
+            String provider = cs.getString("provider", "");
             ContentProvider contentProvider = ContentProviders.getById(provider);
             if (contentProvider != null) {
                 String id = cs.getString("id", "null");
@@ -210,11 +210,8 @@ public class MittelItem implements ReadWriteObject {
 
         ConfigurationSection metaSection = cs.getConfigurationSection("meta");
         if (metaSection != null) {
-            if (this.meta == null) {
-                this.meta = MittelItemMeta.empty();
-            }
-
-            this.meta.read(metaSection);
+            this.meta =
+                    MittelItemMeta.readFromSection(this.meta == null ? MittelItemMeta.empty() : this.meta, metaSection);
         }
 
         ConfigurationSection enchantmentSection = cs.getConfigurationSection("enchantments");
@@ -296,12 +293,37 @@ public class MittelItem implements ReadWriteObject {
     @CanIgnoreReturnValue
     public <T> @NotNull MittelItem component(
             @NotNull DataComponentType.Valued<T> dataComponentType, @Nullable T dataComponentContext) {
+        ReadWriteItemComponent component =
+                ItemComponentSerializer.getFromMinecraftComponent(dataComponentType, dataComponentContext);
+        if (component == null) {
+            throw new IllegalArgumentException("Unsupported item component type " + dataComponentType);
+        }
+
         if (components == null) {
             components = new ArrayList<>();
         }
 
-        components.add(ItemComponentSerializer.getFromMinecraftComponent(dataComponentType, dataComponentContext));
+        components.add(component);
+        return this;
+    }
 
+    /**
+     * Set an item component into the item
+     * @param dataComponentType the paper data component type. See {@link io.papermc.paper.datacomponent.DataComponentTypes}
+     * @return the item itself
+     */
+    @CanIgnoreReturnValue
+    public @NotNull MittelItem component(@NotNull DataComponentType.NonValued dataComponentType) {
+        ReadWriteItemComponent component = ItemComponentSerializer.getFromMinecraftComponent(dataComponentType);
+        if (component == null) {
+            throw new IllegalArgumentException("Unsupported item component type " + dataComponentType);
+        }
+
+        if (components == null) {
+            components = new ArrayList<>();
+        }
+
+        components.add(component);
         return this;
     }
 
@@ -312,7 +334,6 @@ public class MittelItem implements ReadWriteObject {
         }
 
         enchantments.put(enchantment, lvl);
-
         return this;
     }
 
@@ -326,7 +347,6 @@ public class MittelItem implements ReadWriteObject {
 
     public @NotNull MittelItem editMeta(@NotNull Consumer<@NotNull MittelItemMeta> consumer) {
         consumer.accept(getMeta());
-
         return this;
     }
 }

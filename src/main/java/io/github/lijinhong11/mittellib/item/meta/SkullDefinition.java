@@ -31,6 +31,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.profile.PlayerTextures;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 @EqualsAndHashCode(callSuper = false)
 @Data
@@ -47,12 +48,8 @@ public class SkullDefinition implements ReadWriteObject {
         return new SkullDefinition(meta.getPlayerProfile(), meta.getNoteBlockSound());
     }
 
-    public SkullDefinition(ConfigurationSection cs) {
-        read(cs);
-    }
-
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         if (profile != null) {
             PlayerTextures textures = profile.getTextures();
             if (textures.getSkin() != null) {
@@ -65,8 +62,7 @@ public class SkullDefinition implements ReadWriteObject {
         }
     }
 
-    @Override
-    public void read(ConfigurationSection cs) {
+    public SkullDefinition(ConfigurationSection cs) {
         String url = cs.getString("url", "null");
 
         try {

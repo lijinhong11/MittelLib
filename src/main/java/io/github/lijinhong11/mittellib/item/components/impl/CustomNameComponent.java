@@ -26,6 +26,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "customName")
 public final class CustomNameComponent extends ReadWriteItemComponent {
@@ -53,7 +54,7 @@ public final class CustomNameComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set("value", ComponentUtils.serialize(value));
     }
 }

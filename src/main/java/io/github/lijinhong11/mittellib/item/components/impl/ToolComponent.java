@@ -40,6 +40,7 @@ import org.bukkit.block.BlockType;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "tool")
 @NoArgsConstructor
@@ -105,7 +106,7 @@ public final class ToolComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set("defaultMiningSpeed", defaultMiningSpeed);
         cs.set("damagePerBlock", damagePerBlock);
         cs.set("canDestroyBlocksInCreative", canDestroyBlocksInCreative);

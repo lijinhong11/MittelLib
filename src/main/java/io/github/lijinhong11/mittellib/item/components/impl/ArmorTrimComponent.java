@@ -34,6 +34,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
+import org.jspecify.annotations.NonNull;
 
 @ItemComponentSpec(key = "trim")
 @AllArgsConstructor
@@ -64,7 +65,7 @@ public final class ArmorTrimComponent extends ReadWriteItemComponent {
     }
 
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         TrimMaterial trimMaterial = armorTrim.getMaterial();
         TrimPattern trimPattern = armorTrim.getPattern();
 

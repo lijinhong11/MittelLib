@@ -34,6 +34,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 @EqualsAndHashCode(callSuper = false)
 @Data
@@ -50,12 +51,8 @@ public class FireworkDefinition implements ReadWriteObject {
         return new FireworkDefinition(meta.getEffects(), meta.hasPower() ? meta.getPower() : 0);
     }
 
-    public FireworkDefinition(ConfigurationSection cs) {
-        read(cs);
-    }
-
     @Override
-    public void write(ConfigurationSection cs) {
+    public void write(@NonNull ConfigurationSection cs) {
         cs.set("power", power);
 
         if (!fireworkEffects.isEmpty()) {
@@ -75,8 +72,7 @@ public class FireworkDefinition implements ReadWriteObject {
         }
     }
 
-    @Override
-    public void read(ConfigurationSection cs) {
+    public FireworkDefinition(ConfigurationSection cs) {
         this.power = NumberUtils.asUnsigned(cs.getInt("power"));
 
         this.fireworkEffects.clear();
