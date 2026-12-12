@@ -36,7 +36,7 @@ class FutureComponentRegistry {
                     (i, e) -> i.setData(DataComponentTypes.CUSHION_COLOR, e));
             ItemComponentSerializer.registerSimple(
                     "villagerFood",
-                    int.class,
+                    Integer.class,
                     DataComponentTypes.VILLAGER_FOOD,
                     (i, e) -> i.setData(
                             DataComponentTypes.VILLAGER_FOOD, VillagerFood.villagerFood(NumberUtils.asUnsigned(e))));
